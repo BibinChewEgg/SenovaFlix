@@ -1,28 +1,12 @@
 {
-  "name": "senova-md-landing",
-  "version": "0.1.0",
+  "name": "senoflix",
+  "version": "2.0.0",
   "private": true,
+  "description": "Senoflix: katalog film TMDB + pemutar dari sumber video legal (Internet Archive, YouTube, Vimeo), dengan proxy TMDB aman.",
+  "main": "server.js",
+  "engines": { "node": ">=18" },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
-  },
-  "dependencies": {
-    "clsx": "^2.1.1",
-    "framer-motion": "^11.11.0",
-    "lucide-react": "^0.454.0",
-    "next": "15.0.1",
-    "react": "19.0.0-rc-623062221a-20241010",
-    "react-dom": "19.0.0-rc-623062221a-20241010",
-    "tailwind-merge": "^2.5.4"
-  },
-  "devDependencies": {
-    "@types/node": "^20.17.5",
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1",
-    "postcss": "^8.4.47",
-    "tailwindcss": "^3.4.14",
-    "typescript": "^5.6.3"
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
   }
 }

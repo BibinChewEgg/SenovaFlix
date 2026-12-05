@@ -1,0 +1,20 @@
+# Render Blueprint (paket gratis). Token TMDB diisi manual di dashboard (sync: false).
+services:
+  - type: web
+    name: senoflix
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: TMDB_ACCESS_TOKEN
+        sync: false
+      - key: YOUTUBE_API_KEY
+        sync: false
+      - key: YOUTUBE_TRUSTED_CHANNELS
+        sync: false
+      - key: VIMEO_ACCESS_TOKEN
+        sync: false
