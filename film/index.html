@@ -1,1 +1,371 @@
-x
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#09090b">
+    <meta name="description" content="Senoflix — katalog film Indonesia dan internasional dengan data TMDB, plus pemutar untuk video yang tersedia secara legal.">
+    <title>Senoflix — Katalog &amp; Pemutar Film Indonesia dan Internasional</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e50914'/%3E%3Cpath d='M38 20c-2-3-6-4-10-3-5 1-7 5-5 8 2 4 8 4 11 6 3 2 2 6-2 7-4 1-8-1-10-4' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://image.tmdb.org">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="navbar" id="navbar">
+        <div class="nav-left">
+            <a href="#/" class="logo" aria-label="Senoflix — Beranda">SENO<span>FLIX</span></a>
+            <nav class="nav-links" id="topNav" aria-label="Navigasi utama">
+                <a class="nav-btn" href="#/" data-route="home">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+                    <span>Beranda</span>
+                </a>
+                <a class="nav-btn" href="#/movies" data-route="movies">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm4 0v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg>
+                    <span>Film</span>
+                </a>
+                <a class="nav-btn" href="#/genres" data-route="genres">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
+                    <span>Genre</span>
+                </a>
+                <a class="nav-btn" href="#/search" data-route="search">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                    <span>Cari</span>
+                </a>
+                <a class="nav-btn" href="#/chat" data-route="chat">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></svg>
+                    <span>Chat</span>
+                </a>
+                <a class="nav-btn" href="#/account" data-route="account">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                    <span>Akun</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="nav-right">
+            <span class="firebase-pill" id="firebaseStatus">Mode lokal</span>
+            <button id="headerAuthBtn" class="btn-primary" type="button" data-action="open-auth">Masuk</button>
+            <div id="headerUserChip" class="user-chip hidden" role="button" tabindex="0" data-action="go-account">
+                <img id="headerAvatar" src="https://ui-avatars.com/api/?name=Guest&background=e50914&color=fff" alt="Avatar">
+                <span id="headerUsername">Guest</span>
+                <small id="headerBadge" class="role-badge">GUEST</small>
+            </div>
+        </div>
+    </header>
+
+    <div id="apiBanner" class="api-banner hidden" role="alert"></div>
+
+    <!-- BERANDA -->
+    <section id="homeView" class="app-view" data-view="home">
+        <div class="hero" id="hero">
+            <div class="hero-bg" id="heroBg"></div>
+            <div class="hero-overlay"></div>
+            <div class="hero-content" id="heroContent">
+                <div class="skeleton sk-line" style="width:120px;height:22px"></div>
+                <div class="skeleton sk-line" style="width:70%;height:44px;margin:14px 0"></div>
+                <div class="skeleton sk-line" style="width:90%"></div>
+                <div class="skeleton sk-line" style="width:75%"></div>
+            </div>
+            <div class="hero-dots" id="heroDots" aria-label="Pilih film unggulan"></div>
+        </div>
+        <main class="container">
+            <div id="homeRows"></div>
+        </main>
+    </section>
+
+    <!-- FILM (kategori TMDB) -->
+    <section id="moviesView" class="app-view" data-view="movies">
+        <main class="container view-pad">
+            <div class="section-header">
+                <div>
+                    <h2 id="moviesTitle">Film Populer</h2>
+                    <p class="sub-text">Data film dari TMDB. Tombol putar hanya muncul bila ada sumber video legal.</p>
+                </div>
+            </div>
+            <div class="filter-pills" id="movieTabs" role="tablist" aria-label="Kategori film">
+                <button class="pill-btn" type="button" data-cat="trending">Trending</button>
+                <button class="pill-btn" type="button" data-cat="popular">Populer</button>
+                <button class="pill-btn" type="button" data-cat="top_rated">Rating Tertinggi</button>
+                <button class="pill-btn" type="button" data-cat="now_playing">Sedang Tayang</button>
+                <button class="pill-btn" type="button" data-cat="upcoming">Segera Tayang</button>
+            </div>
+            <div class="media-grid" id="moviesGrid"></div>
+            <div class="grid-status" id="moviesStatus"></div>
+        </main>
+    </section>
+
+    <!-- GENRE & KATEGORI -->
+    <section id="genresView" class="app-view" data-view="genres">
+        <main class="container view-pad">
+            <div class="section-header">
+                <div>
+                    <h2>Genre &amp; Kategori</h2>
+                    <p class="sub-text">Jelajahi film berdasarkan genre, asal negara, atau era.</p>
+                </div>
+            </div>
+            <div class="detail-box">
+                <h3 class="box-title">Kategori</h3>
+                <div class="filter-pills" id="categoryPills"></div>
+                <h3 class="box-title">Genre</h3>
+                <div class="filter-pills" id="genrePills"></div>
+                <div class="sort-row">
+                    <label for="sortSelect" class="sub-text">Urutkan</label>
+                    <select id="sortSelect" class="select-input">
+                        <option value="popularity.desc">Terpopuler</option>
+                        <option value="vote_average.desc">Rating tertinggi</option>
+                        <option value="primary_release_date.desc">Rilis terbaru</option>
+                        <option value="primary_release_date.asc">Rilis terlama</option>
+                    </select>
+                </div>
+            </div>
+            <p id="genresMeta" class="result-meta"></p>
+            <div class="media-grid" id="genresGrid"></div>
+            <div class="grid-status" id="genresStatus"></div>
+        </main>
+    </section>
+
+    <!-- PENCARIAN -->
+    <section id="searchView" class="app-view" data-view="search">
+        <main class="container view-pad">
+            <div class="section-header">
+                <div>
+                    <h2>Pencarian Film</h2>
+                    <p class="sub-text">Cari judul film Indonesia maupun internasional.</p>
+                </div>
+            </div>
+
+            <div class="search-panel">
+                <input type="search" id="searchPageInput" class="search-large-input" placeholder="Ketik judul film, misalnya: Pengabdi Setan, Nosferatu, Parasite..." autocomplete="off" enterkeyhint="search" aria-label="Cari film">
+                <div class="quick-tags">
+                    <span>Cepat cari:</span>
+                    <button class="tag-chip" type="button" data-quick="Pengabdi Setan">Pengabdi Setan</button>
+                    <button class="tag-chip" type="button" data-quick="Laskar Pelangi">Laskar Pelangi</button>
+                    <button class="tag-chip" type="button" data-quick="Nosferatu">Nosferatu</button>
+                    <button class="tag-chip" type="button" data-quick="Metropolis">Metropolis</button>
+                    <button class="tag-chip" type="button" data-quick="Night of the Living Dead">Night of the Living Dead</button>
+                </div>
+            </div>
+
+            <p id="searchResultCount" class="result-meta">Ketik judul untuk mulai mencari.</p>
+            <div class="media-grid" id="searchGrid"></div>
+            <div class="grid-status" id="searchStatus"></div>
+        </main>
+    </section>
+
+    <!-- DETAIL FILM -->
+    <section id="detailView" class="app-view" data-view="detail">
+        <div id="detailRoot"></div>
+        <main class="container detail-pad">
+            <div id="detailExtras"></div>
+
+            <div class="detail-box" id="commentsBox">
+                <div class="box-head">
+                    <h3>Komentar &amp; Diskusi</h3>
+                    <span class="sub-text" id="detailCommentCount">0 komentar</span>
+                </div>
+                <form id="detailCommentForm" class="comment-form">
+                    <input type="text" id="detailCommentInput" placeholder="Tulis komentar kamu tentang film ini..." maxlength="400" required>
+                    <button type="submit" class="btn-primary">Kirim</button>
+                </form>
+                <div class="comment-list" id="detailCommentList"></div>
+            </div>
+        </main>
+    </section>
+
+    <!-- GLOBAL CHAT -->
+    <section id="chatView" class="app-view" data-view="chat">
+        <main class="container view-pad">
+            <div class="section-header">
+                <div>
+                    <h2>Global Chat Publik</h2>
+                    <p class="sub-text">Ngobrol bareng penonton lain soal rekomendasi film.</p>
+                </div>
+                <span class="fps-badge" id="chatRoomStatus">Mode lokal</span>
+            </div>
+
+            <div class="chat-box">
+                <div class="chat-messages" id="globalChatMessages"></div>
+                <form id="globalChatForm" class="chat-input-bar">
+                    <input type="text" id="globalChatInput" placeholder="Ketik pesan ke global chat..." maxlength="300" required>
+                    <button type="submit" class="btn-primary">Kirim Pesan</button>
+                </form>
+            </div>
+        </main>
+    </section>
+
+    <!-- AKUN -->
+    <section id="accountView" class="app-view" data-view="account">
+        <main class="container view-pad">
+            <div class="section-header">
+                <h2>Akun &amp; Profil Saya</h2>
+            </div>
+
+            <div class="account-grid">
+                <div class="account-profile-card">
+                    <div class="account-top">
+                        <img id="accAvatar" src="https://ui-avatars.com/api/?name=Guest&background=e50914&color=fff" alt="Avatar">
+                        <div>
+                            <h3 id="accName">Guest User</h3>
+                            <p id="accEmail" class="sub-text">Mode Guest • Tanpa Akun Google</p>
+                            <span id="accProviderBadge" class="role-badge">GUEST</span>
+                        </div>
+                    </div>
+
+                    <div class="account-perks">
+                        <div class="perk-item">✔ Daftar Saya &amp; riwayat tersimpan di perangkat ini</div>
+                        <div class="perk-item">✔ Komentar &amp; chat publik (butuh Firebase aktif)</div>
+                        <div class="perk-item">✔ Tanpa biaya langganan</div>
+                    </div>
+
+                    <div class="account-actions">
+                        <button class="btn-primary full-width" type="button" data-action="open-auth">Login Google / Ganti Mode</button>
+                        <button id="accLogoutBtn" class="btn-danger full-width" type="button" data-action="logout">Keluar (Logout)</button>
+                    </div>
+                </div>
+
+                <div class="account-lists">
+                    <div class="detail-box">
+                        <h3>Daftar Tontonan Saya (Watchlist)</h3>
+                        <div id="accWatchlistContainer" class="simple-list"></div>
+                    </div>
+
+                    <div class="detail-box">
+                        <h3>Riwayat Tontonan</h3>
+                        <div id="accHistoryContainer" class="simple-list"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <!-- MODAL LOGIN GOOGLE / GUEST -->
+    <div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+        <div class="modal-card">
+            <button class="close-modal" type="button" data-action="close-modal" data-target="authModal" aria-label="Tutup">&times;</button>
+            <h2 id="authTitle">Masuk ke Senoflix</h2>
+            <p class="sub-text">Pilih masuk pakai akun Google atau langsung lanjut sebagai Guest.</p>
+
+            <div class="auth-options">
+                <button type="button" class="btn-google full-width" data-action="login-google">
+                    <span>G</span> Masuk dengan Akun Google
+                </button>
+            </div>
+
+            <div class="divider"><span>atau pakai Guest</span></div>
+
+            <form id="guestLoginForm">
+                <div class="input-group">
+                    <label for="guestNameInput">Nama Panggilan Guest (Bebas)</label>
+                    <input type="text" id="guestNameInput" placeholder="Contoh: PejuangRebahan" maxlength="24">
+                </div>
+                <button type="submit" class="btn-secondary full-width">Lanjut sebagai Guest</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL PEMUTAR VIDEO -->
+    <div class="modal-backdrop hidden" id="playerModal" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
+        <div class="player-container" id="playerContainer">
+            <div class="player-header">
+                <div class="player-titles">
+                    <h3 id="playerTitle">Judul Film</h3>
+                    <span id="playerMeta" class="sub-text"></span>
+                </div>
+                <div class="player-header-actions">
+                    <button class="icon-btn" type="button" data-action="player-fullscreen" aria-label="Layar penuh" title="Layar penuh (F)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                    </button>
+                    <button class="icon-btn" type="button" data-action="player-close" aria-label="Tutup pemutar" title="Tutup (Esc)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="video-wrapper" id="playerStage"></div>
+            <div class="player-footer">
+                <div class="episode-bar" id="playerSourceBar" aria-label="Pilih sumber video"></div>
+                <p class="player-credit sub-text" id="playerCredit"></p>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- FIREBASE (Auth, Chat, Komentar) — dimuat dinamis; jika gagal, aplikasi tetap berjalan dalam mode lokal -->
+    <script type="module">
+        try {
+            const base = "https://www.gstatic.com/firebasejs/13.4.0/";
+            const [appMod, analyticsMod, authMod, dbMod] = await Promise.all([
+                import(base + "firebase-app.js"),
+                import(base + "firebase-analytics.js").catch(() => null),
+                import(base + "firebase-auth.js"),
+                import(base + "firebase-database.js")
+            ]);
+            const { initializeApp } = appMod;
+            const { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, signOut, onAuthStateChanged, updateProfile } = authMod;
+            const { getDatabase, ref, push, onValue, query, limitToLast } = dbMod;
+
+            const firebaseConfig = {
+                apiKey: "AIzaSyCh2JhMWDHRX6-pSOnIH6kJloPCS1mvBqQ",
+                authDomain: "film-senova.firebaseapp.com",
+                databaseURL: "https://film-senova-default-rtdb.firebaseio.com",
+                projectId: "film-senova",
+                storageBucket: "film-senova.firebasestorage.app",
+                messagingSenderId: "723313095152",
+                appId: "1:723313095152:web:7969ac113a4d04685b6d35",
+                measurementId: "G-91DFZZLHGR"
+            };
+
+            const app = initializeApp(firebaseConfig);
+            try { if (analyticsMod) analyticsMod.getAnalytics(app); } catch (_) {}
+
+            const auth = getAuth(app);
+            const db = getDatabase(app);
+            const googleProvider = new GoogleAuthProvider();
+
+            window.SenoflixFirebase = {
+                ready: true,
+                auth,
+                db,
+                signInGoogle: () => signInWithPopup(auth, googleProvider),
+                signInGuest: async (guestName) => {
+                    const cred = await signInAnonymously(auth);
+                    if (guestName) {
+                        await updateProfile(cred.user, { displayName: guestName }).catch(() => {});
+                    }
+                    return cred.user;
+                },
+                signOutUser: () => signOut(auth),
+                onAuthChange: (cb) => onAuthStateChanged(auth, cb),
+                sendGlobalMessage: (payload) => push(ref(db, "global_chat"), payload),
+                listenGlobalChat: (cb) => {
+                    const q = query(ref(db, "global_chat"), limitToLast(80));
+                    return onValue(q, (snap) => {
+                        const items = [];
+                        snap.forEach((child) => items.push(child.val()));
+                        cb(items);
+                    });
+                },
+                sendMediaComment: (mediaId, payload) => push(ref(db, `comments/${mediaId}`), payload),
+                listenMediaComments: (mediaId, cb) => {
+                    const q = query(ref(db, `comments/${mediaId}`), limitToLast(50));
+                    return onValue(q, (snap) => {
+                        const items = [];
+                        snap.forEach((child) => items.push(child.val()));
+                        cb(items.reverse());
+                    });
+                }
+            };
+            window.dispatchEvent(new Event("senoflix:firebase-ready"));
+        } catch (err) {
+            console.warn("Firebase tidak tersedia, memakai mode lokal:", err && err.message);
+            window.dispatchEvent(new Event("senoflix:firebase-failed"));
+        }
+    </script>
+    <script src="player.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
